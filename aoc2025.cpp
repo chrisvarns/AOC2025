@@ -94,6 +94,64 @@ void day2part1(ifstream& inputFile)
 	cout << "sumInvalidIds = " << sumInvalidIds << endl;
 }
 
+void day2part2(ifstream& inputFile)
+{
+	int64 sumInvalidIds = 0;
+
+	string line;
+	while (getline(inputFile, line, ','))
+	{
+		const string beginStr = line.substr(0, line.find('-'));
+		const string endStr = line.substr(line.find('-') + 1);
+
+		const int64 begin = _atoi64(beginStr.c_str());
+		const int64 end = _atoi64(endStr.c_str());
+
+		cout << "range = " << begin << " - " << end << endl;
+
+		for (int64 i = begin; i <= end; i++)
+		{
+			int64 value = i;
+			vector<int> units;
+			while (value)
+			{
+				units.push_back(value % 10);
+				value /= 10;
+			}
+
+			bool isValid = true;
+			for (int intervalLength = 1;
+				intervalLength <= (units.size() / 2) && isValid;
+				intervalLength++)
+			{
+				if (intervalLength > 1 && units.size() % intervalLength) continue;
+
+				bool intervalIsValid = false;
+				for (int intervalStartPos = 0; intervalStartPos < intervalLength && !intervalIsValid; intervalStartPos++)
+				{
+					for (int intervalComparisonPos = intervalStartPos + intervalLength;
+						intervalComparisonPos < units.size() && !intervalIsValid;
+						intervalComparisonPos += intervalLength)
+					{
+						if (units[intervalStartPos] != units[intervalComparisonPos]) intervalIsValid = true;
+					}
+				}
+				isValid &= intervalIsValid;
+			}
+
+			if (isValid) continue;
+
+			cout << "\t" << i << endl;
+
+			const int64 oldSum = sumInvalidIds;
+			sumInvalidIds += i;
+			assert(oldSum < sumInvalidIds);
+		}
+	}
+
+	cout << "sumInvalidIds = " << sumInvalidIds << endl;
+}
+
 int main()
 {
 	ifstream inputFile;
@@ -104,7 +162,7 @@ int main()
 		return 255;
 	}
 
-	day2part1(inputFile);
+	day2part2(inputFile);
 
 	return 0;
 }
